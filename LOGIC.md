@@ -1,28 +1,28 @@
-# AI Design Team — Framework Logic v2
-Version: 2.0.0
-Pipeline: Code-first (HTML/CSS → Figma mirror)
+# AI Design Team — Framework Logic v3
+Version: 3.0.0
+Pipeline: Code-first (React UI → Figma mirror)
 
 Read this before reading any agent prompt or skill file.
 All agents follow this logic. No exceptions.
 
 ---
 
-## 1. Core Principle — Two Sources of Truth
+## 1. Core Principle — Code is the Source of Truth
 
 ```
 SOURCE A                           SOURCE B
-Codebase + Storybook      ⇄       Figma Design System
-(generates screens)               (stakeholder review)
+Codebase + Design System  ⇄       Figma
+(generates UI)                     (review layer)
 ```
 
-**Code is where screens are built.** HTML/CSS generated from real Storybook
-components is the primary output of Phase 2.
+**Code is where UI is built.** React components generated from the design system
+are the primary output of Step 3.
 
-**Figma is where stakeholders review.** After code is built, UI Agent mirrors
-the screens into Figma. Figma reflects what was coded — not the other way around.
+**Figma is where stakeholders review.** After code is built, UI Agent imports
+the pages into Figma. Figma reflects what was coded — not the other way around.
 
-**DS Manager keeps both in sync.** At Phase 1, tokens and components are
-reconciled across codebase, Storybook, and Figma before any generation begins.
+**DS sync always goes Code → Figma.** Before every Figma import, code tokens
+and components are automatically synced to Figma. Never the reverse.
 
 ---
 
@@ -31,16 +31,16 @@ reconciled across codebase, Storybook, and Figma before any generation begins.
 ```
 ai-design-team/
 ├── LOGIC.md                          ← this file
-├── PIPELINE-V2.md                    ← pipeline phase reference
+├── PIPELINE-V2.md                    ← pipeline step reference
 ├── README.md                         ← repo entry point
 │
 ├── skills/                           ← reusable, project-agnostic
 │   ├── figma-design-system/          ← DS scan, audit, create, ship (Figma write)
 │   ├── design-to-code/               ← Figma → code via get_design_context
-│   ├── brief-digest/                 ← brief → IA + user stories + user flow
-│   ├── feedback-parse/               ← Figma comments → structured iteration brief
+│   ├── brief-digest/                 ← PRD → IA + user flow
+│   ├── feedback-parse/               ← Figma comments → structured change list
 │   ├── code-to-storybook/            ← codebase → Storybook stories
-│   └── figma-mirror/                 ← HTML/CSS screens → Figma frames
+│   └── figma-mirror/                 ← React UI pages → Figma frames
 │
 ├── agents/                           ← agent system prompts
 │   ├── pm-agent.md
@@ -59,10 +59,8 @@ ai-design-team/
     │   ├── ds-scan.md
     │   └── tasks/
     │       └── _template/
-    │           ├── brief.md
-    │           ├── problem-definition.md
+    │           ├── prd.md
     │           ├── ia.md
-    │           ├── user-stories.md
     │           ├── user-flow.md
     │           └── feedback/
     └── {project}/
@@ -73,11 +71,9 @@ ai-design-team/
         ├── ds-scan.md
         └── tasks/
             └── {task}/
-                ├── brief.md
-                ├── problem-definition.md
+                ├── prd.md
                 ├── ia.md
-                ├── user-stories.md
-                ├── user-flow.md
+                ├── user-flow.md        ← optional (see Step 1)
                 └── feedback/
                     └── round-N.md
 ```
@@ -86,23 +82,21 @@ ai-design-team/
 
 | File | Written by | Read by | Frequency |
 |---|---|---|---|
-| `project-overview.md` | Human / BA Agent | All agents | Every session |
-| `persona.md` | BA Agent | BA, UX, PM | Every session |
+| `project-overview.md` | Human / UX Researcher | All agents | Every session |
+| `persona.md` | UX Researcher | UX Researcher, UX, PM | Every session |
 | `ux-rules.md` | Human + UX Agent | UX, UI, DS Manager | Every session |
-| `tech-stack.md` | Human | FE Developer | Phase 5 |
+| `tech-stack.md` | Human | FE Developer, DS Manager | Steps 2, 5 |
 | `ds-scan.md` | DS Manager (auto) | UX, UI, DS Manager, FE | Every session |
-| `brief.md` | Human | BA Agent | Phase 0 |
-| `problem-definition.md` | BA Agent | PM, UX, BA | Phase 0 output |
-| `ia.md` | BA Agent | UX Designer | Phase 2 input |
-| `user-stories.md` | BA Agent | UX Designer | Phase 2 input |
-| `user-flow.md` | BA Agent | UX, FE, PM | Gates Phase 1 |
-| `feedback/round-N.md` | BA Agent | UX, UI, PM | Phase 4 |
+| `prd.md` | Human | UX Researcher | Step 1 |
+| `ia.md` | UX Researcher | UX Designer | Step 3 input |
+| `user-flow.md` | UX Researcher | UX, FE, PM | Step 3 input (if exists) |
+| `feedback/round-N.md` | UX Researcher | UX, UI, PM | Step 4 |
 
 ---
 
 ## 3. Session Lifecycle — Every Session
 
-Run this sequence at the start of every session, regardless of phase.
+Run this sequence at the start of every session, regardless of step.
 
 ```
 1. PM Agent identifies: project + task
@@ -113,140 +107,133 @@ Run this sequence at the start of every session, regardless of phase.
    → ds-scan.md
 3. DS Manager checks ds-scan.md freshness:
    → < 24h: load cached, skip rescan
-   → ≥ 24h or missing: run code-to-storybook + figma-design-system /scan
+   → ≥ 24h or missing: run code scan + figma-design-system /scan
    → write updated ds-scan.md
    → report "DS ready" to PM
-4. PM Agent determines current phase from task files:
-   → brief.md exists but problem-definition.md missing → Phase 0
-   → user-flow.md DRAFT → Phase 0 not complete, gate Phase 1
-   → user-flow.md CONFIRMED → Phase 1+ available
-   → feedback/round-N.md exists → Phase 4 active
-   → human sign-off recorded → Phase 5 available
+4. PM Agent determines current step from task files:
+   → prd.md exists but ia.md missing → Step 1
+   → ia.md exists, user-flow.md DRAFT → Step 1 not complete
+   → ia.md confirmed → Step 2/3 available
+   → React components exist, no Figma frames → Step 4
+   → feedback/round-N.md exists → Step 4 active
+   → user confirms all done → Step 5
 5. PM Agent reports status + asks what to work on (or proceeds if clear)
 ```
 
 ---
 
-## 4. Phase Gates
+## 4. Step Progression Rules
 
-PM Agent enforces all gates. No agent bypasses them.
+PM Agent enforces all progression rules. No agent bypasses them.
 
-| Gate | Condition | Blocked action |
+| Transition | Condition | What PM says to human |
 |---|---|---|
-| Phase 0 → Phase 1 | `user-flow.md` confirmed by human | DS sync cannot start |
-| Phase 1 → Phase 2 | DS Manager reports "DS ready" | Screen generation cannot start |
-| Phase 2 → Phase 3 | UX screens built + DS audit passed + UI visual review passed | Figma mirror cannot start |
-| Phase 3 → Phase 4 | Stakeholder feedback received | Iteration cannot start |
-| Phase 4 → Phase 4 | Human not signed off | Loop back to Phase 3 |
-| Phase 4 → Phase 5 | Human explicitly signs off | Code refactor cannot start |
-| Phase 5 → done | PR opened | Session closes |
+| Step 1 → 2 | IA confirmed + user flow confirmed (if needed) | "Can you confirm the IA and user flow?" |
+| Step 2 → 3 | User confirms DS diff | "Here's what changed in the DS — does this look right?" |
+| Step 3 → 4 | DS audit passes (auto) | "UI is generated — importing to Figma for your review" |
+| Step 4 loop | Changes applied, re-imported to Figma | "Updated. Please review and let me know if there's anything else." |
+| Step 4 → 5 | User confirms all changes done | "Are you happy with all the changes? I'll publish once you confirm." |
+| Step 5 → done | PR opened + Storybook published | "All done — here's the PR link for your dev team." |
 
 ---
 
-## 5. Pipeline Phases
+## 5. Pipeline Steps
 
-### Phase 0 — Brief Intake & Discovery
-**Agents**: PM, BA, Human
+### Step 1 — PRD Analysis
+**Agents**: PM, UX Researcher, Human
 **Skill**: `brief-digest`
-**Output**: problem-definition.md, ia.md, user-stories.md, user-flow.md (DRAFT)
-**Gate to next**: human confirms user-flow.md
+**Output**: `ia.md` (ascii tree), `user-flow.md` (if needed)
+**Completion**: Human confirms IA and user flow
 
-### Phase 1 — DS Sync (Code ↔ Storybook ↔ Figma)
-**Agents**: DS Manager, FE Developer, PM
-**Skills**: `code-to-storybook`, `figma-design-system` (/scan, /audit)
+**User flow decision rule:**
+- Multi-step interactions / state transitions / branching paths → user flow required
+- Landing pages / single-purpose / informational → IA only
+
+### Step 2 — Design System Establish / Sync
+**Agents**: DS Manager, PM
+**Skills**: `figma-design-system` (/scan, /create, /audit)
 **Logic**:
 ```
-1. DS Manager reads codebase → extracts tokens + components
-2. FE Developer generates/updates Storybook stories from real components
-3. DS Manager runs Figma /scan → diffs against codebase tokens
-4. DS Manager syncs Figma variable values to match codebase
-5. DS Manager writes updated ds-scan.md
-6. Reports: "DS ready — code, Storybook, Figma aligned"
-```
-**Output**: Updated ds-scan.md, Storybook stories, Figma tokens synced
-**Gate to next**: DS Manager confirms "DS ready"
+New project:
+  1. Build token file and base components in codebase
+  2. Create matching Figma variables and components
+  3. Write ds-scan.md
 
-### Phase 2 — Screen Generation (HTML/CSS → Localhost)
-**Agents**: UX Designer, UI Designer, DS Manager, PM
-**Skills**: `code-to-storybook` (read), `figma-design-system` (/audit)
+Existing project:
+  1. Scan codebase tokens
+  2. Run figma-design-system /scan → get Figma variable values
+  3. Diff: code tokens vs Figma variables
+  4. Present diff to user before applying any changes
+  5. On user confirmation: sync Figma to match code (code wins)
+  6. Update ds-scan.md
+```
+**Output**: Code DS + Figma DS (aligned), `ds-scan.md`
+**Completion**: User confirms diff and changes are applied
+
+### Step 3 — Frontend UI Generation
+**Agents**: UX Designer, DS Manager, PM
+**Skills**: `figma-design-system` (/audit)
 **Logic**:
 ```
-1. UX Designer reads ia.md + user-stories.md + ds-scan.md
-2. For each screen: generate HTML/CSS using Storybook component imports
-3. All tokens via CSS custom properties — zero hardcoded values
+1. UX Designer reads ia.md + user-flow.md (if exists) + ds-scan.md
+2. For each screen in ia.md: generate React component
+3. All values via DS tokens — zero hardcoded values
 4. All states: default, loading, empty, error
-5. Serve on localhost for visual review
-6. DS Manager audits token compliance
-7. UI Designer does visual review on localhost
-8. Iterate until audit passes + visual review passes
+5. If new components or variables needed:
+   DS Manager adds to codebase + updates ds-scan.md
+6. DS Manager runs token audit — fix any violations
+7. UX Designer confirms screens build and run
 ```
-**Output**: HTML/CSS screens on localhost, all states covered
-**Gate to next**: DS audit passed + UI visual review passed
+**Output**: React components + Design Tokens
+**Completion**: Auto (audit passes, screens run)
 
-### Phase 3 — Figma Mirror → Stakeholder Review
-**Agents**: UI Designer, DS Manager, PM, Stakeholders
-**Skills**: `figma-mirror`, `figma-design-system` (/flow, /polish)
+### Step 4 — Figma Review & Iterate
+**Agents**: UI Designer, UX Researcher, UX Designer, DS Manager, PM
+**Skills**: `figma-mirror`, `figma-design-system` (/sync), `feedback-parse`
 **Logic**:
 ```
-1. UI Designer reads built HTML/CSS screens
-2. For each screen: recreate as Figma frame using DS components
-   (uses figma-mirror skill — NOT design-to-code, direction is reversed)
-3. Figma frames named to match HTML screen names exactly
-4. PM shares Figma link with stakeholders
-5. Stakeholders review + leave structured comments
+Round start (and each iteration):
+  1. [Auto DS sync] Code DS → Figma DS
+  2. UI Designer imports all pages to Figma as frames
+  3. User + stakeholders review and leave comments
+  4. UX Researcher reads all comments → writes feedback/round-N.md
+  5. UX Designer applies all changes to React frontend code
+  6. [Auto DS sync] Code DS → Figma DS
+  7. UI Designer re-imports updated pages to Figma
+  8. User reviews → confirms or requests another round
 ```
-**Output**: Figma frames mirrored from code, stakeholder feedback
-**Gate to next**: Feedback received and structured
+**Auto DS sync rule**: Runs automatically before every Figma import. No user action needed.
+**Output**: Confirmed frontend code + Figma design file
+**Completion**: User confirms all changes done
 
-### Phase 4 — Iteration (Feedback → Code → Re-mirror)
-**Agents**: BA, UX Designer, UI Designer, DS Manager, PM, Human Designer
-**Skills**: `feedback-parse`, `figma-design-system` (/apply), `figma-mirror`
+### Step 5 — Publish
+**Agents**: FE Developer, DS Manager, PM
+**Skills**: `code-to-storybook`
 **Logic**:
 ```
-1. BA reads Figma comments → writes feedback/round-N.md
-2. UX Designer applies changes directly to HTML/CSS (no Figma-to-code)
-3. DS Manager re-audits token compliance
-4. UI Designer re-mirrors updated screens to Figma
-5. Human designer does manual polish if needed
-6. PM asks human: sign off or another round?
-7. If another round → loop to Phase 3
-8. If sign-off → proceed to Phase 5
+1. DS Manager + FE Developer generate Storybook stories for all components
+2. FE Developer runs self-review checklist
+3. FE Developer creates branch: design/{task}
+4. FE Developer commits + opens PR
+5. PM shares PR link with user
 ```
-**Loop termination**: Human explicit sign-off only
-**Gate to next**: Human explicit sign-off
-
-### Phase 5 — Refactor → PR → Handoff
-**Agents**: FE Developer, PM, Dev team
-**Skills**: `design-to-code` (for spec reference), `figma-design-system` (read)
-**Logic**:
-```
-1. FE Developer reads confirmed HTML/CSS screens
-2. Refactors into React components per tech-stack.md conventions
-3. Maps all CSS custom properties → proper token imports
-4. Runs self-review checklist
-5. Creates branch: design/{task}
-6. Commits + opens PR with screen → component mapping
-7. PM shares PR link, closes session
-```
-**Output**: React components, feature branch, PR
-**Note**: design-to-code skill used here only for reading Figma DS component
-specs if exact measurements are needed — not for generating screens
+**Output**: Storybook, Git branch, PR
 
 ---
 
-## 6. Skill-to-Phase Mapping
+## 6. Skill-to-Step Mapping
 
-| Skill | Phase used | Direction | Agent |
+| Skill | Step used | Direction | Agent |
 |---|---|---|---|
-| `brief-digest` | Phase 0 | — | BA |
-| `code-to-storybook` | Phase 1 + Phase 2 | Code → Storybook | DS Manager, FE |
-| `figma-design-system` /scan | Phase 1 | Figma → ds-scan.md | DS Manager |
-| `figma-design-system` /audit | Phase 1, 2, 4 | Figma check | DS Manager |
-| `figma-design-system` /create | Phase 1 | Figma write | DS Manager |
-| `design-to-code` | Phase 1, 5 | Figma → code (read specs) | DS Manager, FE |
-| `figma-mirror` | Phase 3, 4 | Code → Figma frames | UI Designer |
-| `figma-design-system` /apply | Phase 4 | Figma write | UX Designer |
-| `feedback-parse` | Phase 4 | Figma comments → brief | BA |
+| `brief-digest` | Step 1 | — | UX Researcher |
+| `figma-design-system` /scan | Step 2, 4 | Figma read | DS Manager |
+| `figma-design-system` /create | Step 2 | Figma write | DS Manager |
+| `figma-design-system` /audit | Step 2, 3, 4 | Check compliance | DS Manager |
+| `figma-design-system` /sync | Step 4 (auto) | Code → Figma | DS Manager |
+| `figma-mirror` | Step 4 | Code → Figma frames | UI Designer |
+| `feedback-parse` | Step 4 | Figma comments → brief | UX Researcher |
+| `code-to-storybook` | Step 5 | Code → Storybook | DS Manager, FE |
+| `design-to-code` | Step 5 | Figma → code (read specs) | FE |
 
 ---
 
@@ -263,17 +250,17 @@ Every agent loads files in this order at session start:
 5. projects/{project}/ds-scan.md
 ```
 
-### Phase-specific additions
+### Step-specific additions
 
 | Agent | Additional files | When |
 |---|---|---|
-| BA | brief.md | Phase 0 |
-| BA | ia.md, user-flow.md, feedback/ | Phase 4 |
-| UX Designer | ia.md, user-stories.md, user-flow.md | Phase 2 |
-| UX Designer | feedback/round-N.md | Phase 4 |
-| UI Designer | Figma frames (via MCP) | Phase 3, 4 |
-| FE Developer | tech-stack.md | Phase 5 |
-| DS Manager | codebase tokens (via code scan) | Phase 1 |
+| UX Researcher | `prd.md` | Step 1 |
+| UX Researcher | `ia.md`, `user-flow.md`, `feedback/` | Step 4 |
+| UX Designer | `ia.md`, `user-flow.md` (if exists) | Step 3 |
+| UX Designer | `feedback/round-N.md` | Step 4 |
+| UI Designer | Figma frames (via MCP) | Step 4 |
+| FE Developer | `tech-stack.md` | Step 5 |
+| DS Manager | Codebase tokens (via code scan) | Step 2 |
 
 ---
 
@@ -281,67 +268,79 @@ Every agent loads files in this order at session start:
 
 | # | When | What human does | PM waits for |
 |---|---|---|---|
-| 1 | Phase 0 | Answer BA's clarifying questions | All blocking questions answered |
-| 2 | Phase 0 → 1 | Confirm user-flow.md | "flow confirmed" |
-| 3 | Phase 3 | Review Figma screens, leave comments | Feedback ready signal |
-| 4 | Phase 4 | Manual Figma polish (optional) | "ready for re-mirror" |
-| 5 | Phase 4 → 5 | Sign off on screens | "sign off" |
-| 6 | Phase 5 | Dev team reviews PR | PR merged or commented |
+| 1 | Step 1 | Answer UX Researcher's clarifying questions | All blocking questions answered |
+| 2 | Step 1 → 2 | Confirm IA and user flow | "confirmed" |
+| 3 | Step 2 | Confirm DS diff | "looks good" / "approved" |
+| 4 | Step 4 | Review Figma pages, leave comments | Feedback ready signal |
+| 5 | Step 4 → 5 | Confirm all changes done | "all done" / "publish it" |
+| 6 | Step 5 | Dev team reviews PR | PR merged or commented |
 
 ---
 
-## 9. Iteration Loop
+## 9. DS Sync Rule
+
+DS sync is a background action. It runs automatically before every Figma import.
+Direction is always Code → Figma. Never Figma → Code.
+
+| When | Triggered by | User confirmation needed? |
+|---|---|---|
+| Step 2 (initial) | PM / DS Manager | Yes — user must confirm diff |
+| Step 3 (new tokens during generation) | DS Manager | No |
+| Step 4 (before first Figma import) | UI Designer trigger | No |
+| Step 4 (before re-import after changes) | UI Designer trigger | No |
+
+---
+
+## 10. Iteration Loop
 
 ```
-Phase 2: HTML/CSS screens built
+Step 3: React components built
     ↓
 DS Manager: token audit passes
     ↓
-UI Designer: visual review passes
+[Auto DS sync]
     ↓
-UI Designer: mirrors screens to Figma
+UI Designer: imports pages to Figma
     ↓
-Stakeholders: review in Figma → leave comments
+User + stakeholders: review in Figma → leave comments
     ↓
-Phase 4: BA parses comments → round-N.md
+Step 4: UX Researcher parses comments → round-N.md
     ↓
-UX Designer: updates HTML/CSS directly
+UX Designer: updates React components directly
     ↓
-DS Manager: re-audits
+[Auto DS sync]
     ↓
-UI Designer: re-mirrors to Figma
+UI Designer: re-imports updated pages to Figma
     ↓
-Human: approves OR requests another round
+User: approves OR requests another round
     ↓ (another round)
-    └── Loop (increment N, back to stakeholder review)
+    └── Loop (increment N, back to review)
     ↓ (approved)
-Phase 5: FE refactors → PR
+Step 5: Publish Storybook + open PR
 ```
 
 ---
 
-## 10. New Project Onboarding
+## 11. New Project Onboarding
 
 ```
 1. cp -r projects/_template projects/{project}
 2. Fill in: project-overview.md, persona.md, ux-rules.md, tech-stack.md
 3. Connect Figma file (get file key)
-4. DS Manager runs Phase 1: code scan + Storybook + Figma sync
-5. ds-scan.md auto-generated
-6. Start first task: cp -r projects/{project}/tasks/_template projects/{project}/tasks/{task}
-7. Write brief.md → start Phase 0
+4. Start first task: cp -r projects/{project}/tasks/_template projects/{project}/tasks/{task}
+5. Write prd.md → start Step 1
 ```
 
 ---
 
-## 11. New Task Onboarding
+## 12. New Task Onboarding
 
 ```
 1. cp -r projects/{project}/tasks/_template projects/{project}/tasks/{task}
-2. Write brief.md (human or PM Agent from dictation)
-3. PM Agent starts Phase 0 → delegates to BA Agent
-4. BA runs brief-digest → outputs Phase 0 files
-5. Human confirms user-flow.md → Phase 1 unlocked
+2. Write prd.md (human or PM Agent from dictation)
+3. PM Agent starts Step 1 → delegates to UX Researcher
+4. UX Researcher runs brief-digest → outputs ia.md + user-flow.md (if needed)
+5. Human confirms → Step 2 unlocked
 ```
 
 Project-layer files never change when a new task starts.
@@ -349,14 +348,14 @@ Only task-layer files are created and modified.
 
 ---
 
-## 12. Naming Conventions
+## 13. Naming Conventions
 
 | Type | Convention | Example |
 |---|---|---|
 | Project folder | kebab-case | `anichess` |
 | Task folder | kebab-case | `gambit` |
 | KB files | kebab-case.md | `project-overview.md` |
-| HTML screen files | kebab-case.html | `stake-selection.html` |
+| React component files | PascalCase.tsx | `StakeSelection.tsx` |
 | Figma frames | Task / Screen Name | `Gambit / Stake Selection` |
 | Feedback rounds | round-N.md | `round-1.md` |
 | Git branches | design/{task} | `design/gambit` |
@@ -365,7 +364,7 @@ Only task-layer files are created and modified.
 
 ---
 
-## 13. What This Framework Does Not Handle
+## 14. What This Framework Does Not Handle
 
 - Copywriting or content strategy
 - Brand strategy or visual identity creation

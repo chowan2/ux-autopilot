@@ -71,3 +71,33 @@ Collection: [collection name] — [N] modes: [mode names]
 - [Missing component or state]
 - [Token defined but unused]
 - [Components with hardcoded values]
+
+---
+
+## Last Sync Diff
+
+Last synced: [ISO datetime]
+Triggered by: [Step 2 initial sync / Step 4 auto-sync / manual]
+
+### Tokens updated in Figma (code wins)
+| Token | Old value (Figma) | New value (from code) |
+|---|---|---|
+| [token name] | [old value] | [new value] |
+
+### Tokens added to codebase (new)
+| Token | Value | Added in |
+|---|---|---|
+| [token name] | [value] | [step / task] |
+
+### Tokens in Figma not in code (gaps — not synced)
+| Token | Figma value | Action |
+|---|---|---|
+| [token name] | [value] | Flagged — awaiting human decision |
+
+### Components added to codebase (new)
+| Component | Variants | Added in |
+|---|---|---|
+| [component name] | [variants] | [step / task] |
+
+### No changes
+<!-- Replace this section content with "No diff — code and Figma were already in sync." if applicable -->
