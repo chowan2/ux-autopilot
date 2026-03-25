@@ -49,6 +49,7 @@ Codebase + Design System  ⇄  Figma
 ai-design-team/
 ├── agent.ts                    ← entry point — runs the full pipeline
 ├── LOGIC.md                    ← framework rules, all agents follow this
+├── PIPELINE-V4.md              ← step-by-step pipeline reference
 │
 ├── lib/
 │   ├── context.ts              ← read/write project files at runtime
