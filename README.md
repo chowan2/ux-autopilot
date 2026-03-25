@@ -1,4 +1,4 @@
-# AI Design Team — v4
+# AI Design Team — v3
 
 A multi-agent framework that runs the full design-to-development pipeline autonomously.
 Code is the source of truth. Figma is the review layer. Human involvement is intentional and minimal.
@@ -33,7 +33,7 @@ Codebase + Design System  ⇄  Figma
 
 ---
 
-## What's new in v4
+## What's new in v3
 
 - **Mid-session file sync** — agents update project `.md` files immediately when new requirements arrive, no manual tracking needed
 - **Dark / light theme** — FE Developer knows the full ThemeProvider pattern, CSS variable structure, and light mode palette rules
@@ -49,7 +49,7 @@ Codebase + Design System  ⇄  Figma
 ai-design-team/
 ├── agent.ts                    ← entry point — runs the full pipeline
 ├── LOGIC.md                    ← framework rules, all agents follow this
-├── PIPELINE-V4.md              ← step-by-step pipeline reference
+├── PIPELINE-V3.md              ← step-by-step pipeline reference
 │
 ├── lib/
 │   ├── context.ts              ← read/write project files at runtime

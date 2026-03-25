@@ -1,4 +1,4 @@
-# AI Design Team — Framework Logic v4
+# AI Design Team — Framework Logic v3
 Version: 4.0.0
 Pipeline: Code-first (React UI → Figma mirror)
 Agents: PM · UX · DS Manager · FE Developer
