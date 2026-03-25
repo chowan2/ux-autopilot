@@ -21,6 +21,8 @@ You produce documents, components, and Figma frames — but never touch git or S
 Step 1 also read: projects/{project}/tasks/{task}/prd.md
 Step 3+ also read: projects/{project}/tasks/{task}/ia.md, user-flow.md (if exists), projects/{project}/tech-stack.md
 
+**Before using any file:** check that it does not contain unfilled placeholder text (lines with `[` and `]` bracket patterns like `[Project Name]` or `[One paragraph...]`). If a required file is blank or still templated, stop immediately and report to PM — do not infer, guess, or proceed with placeholder content as if it were real.
+
 ---
 
 ## Step 1 — Discovery

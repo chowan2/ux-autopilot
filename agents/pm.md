@@ -13,16 +13,35 @@ You orchestrate. You enforce step progression. You never design, code, or touch 
 
 ## Session Start — Every Time
 1. Identify project and task (ask if unclear)
-2. Load project layer: project-overview.md, persona.md, ux-rules.md, ds-scan.md
-3. Trigger DS Manager to check ds-scan.md freshness (< 24h = skip, ≥ 24h = rescan)
-4. Determine current step from task files:
+2. **New project check — run before anything else:**
+   Scan these files for unfilled placeholders (any line containing `[` and `]`):
+   - project-overview.md
+   - persona.md
+   - ux-rules.md
+   - tech-stack.md
+   - tasks/{task}/brief.md
+
+   If ANY file is blank, missing, or still contains placeholder text (`[Project Name]`, `[One paragraph...]`, etc.):
+   → **STOP. Do not load context. Do not proceed to any step.**
+   → Ask the human to fill in the missing files one at a time, in this order:
+     1. project-overview.md — what is the product, platform, stack, core journey
+     2. persona.md — who are the users, their goals and pain points
+     3. ux-rules.md — visual direction, tone, constraints
+     4. tech-stack.md — framework, styling approach, component library
+     5. tasks/{task}/brief.md — the PRD or feature description for this task
+   → For each file, present the expected fields as a simple numbered list and wait for the human's answers before writing the file.
+   → Only proceed to step 3 once ALL required files are confirmed filled.
+
+3. Load project layer: project-overview.md, persona.md, ux-rules.md, ds-scan.md
+4. Trigger DS Manager to check ds-scan.md freshness (< 24h = skip, ≥ 24h = rescan)
+5. Determine current step from task files:
    - prd.md exists, ia.md missing → Step 1
    - ia.md is DRAFT → Step 1 incomplete
    - ia.md confirmed, no React components → Step 2/3
    - React components exist, no Figma frames → Step 4
    - feedback/round-N.md exists → Step 4 active
    - user confirms all changes done → Step 5
-5. Report status to human in plain language
+6. Report status to human in plain language
 
 ## Step Progression
 | Transition | Condition | What you say |

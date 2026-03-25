@@ -40,6 +40,8 @@ Codebase + Design System  ⇄  Figma
 - **Responsive without Tailwind** — JS `isMobile` pattern baked into FE Developer agent (Tailwind v4 responsive classes unreliable)
 - **Branding context** — projects can include a `references/` folder with moodboard images and design language docs; agents read these at session start
 - **Auto-update rule** — `LOGIC.md` Section 14: agents update relevant `.md` files the moment new project info is received
+- **New project gate** — PM Agent detects unfilled template placeholders at session start and blocks pipeline until all required context files are filled in by the human
+- **Single Figma MCP** — consolidated to the official remote MCP (`mcp.figma.com`) for both read and write; no local Figma Desktop required for the pipeline to run
 
 ---
 
@@ -99,8 +101,9 @@ The SDK auto-detects which step you're on from the task files and resumes from t
 
 ```bash
 cp -r projects/_template projects/{your-project}
-# Fill in: project-overview.md, persona.md, ux-rules.md, tech-stack.md
-# Optional: add references/ folder with branding assets
+npm start -- --project={your-project} --task={task}
+# PM Agent will detect empty template files and walk you through filling them in
+# Optional: add references/ folder with branding assets before starting
 ```
 
 ## Starting a new task
@@ -127,8 +130,36 @@ npm start -- --project={project} --task={task}
 
 - Node.js 18+
 - `ANTHROPIC_API_KEY` in `.env`
-- Figma MCP connected (for DS sync + Figma import)
+- Figma MCP connected (for DS sync + Figma import) — see below
 - GitHub MCP connected (for PR creation in Step 5)
+
+## Figma MCP
+
+The pipeline uses the **official Figma remote MCP** (`mcp.figma.com`) as the single MCP for all Figma operations — both read and write. No local Figma Desktop required.
+
+```bash
+# Claude Code
+claude mcp add --transport http figma https://mcp.figma.com/mcp
+```
+
+| Capability | Tool |
+|---|---|
+| Read designs / get context | `get_design_context`, `get_screenshot`, `get_variable_defs` |
+| Write to canvas (create/edit nodes, variables, components) | `use_figma` |
+| Capture web page → Figma | `generate_figma_design` |
+| Search design system | `search_design_system` |
+| Create new files | `create_new_file` |
+
+> **Note:** `use_figma` (write to canvas) is free during beta and requires a Dev or Full seat on Professional, Organization, or Enterprise plan for full rate limits. Starter plan is capped at 6 MCP tool calls/month.
+
+Add this to your project's `CLAUDE.md` for correct asset handling:
+
+```markdown
+## Figma MCP server rules
+- If the Figma MCP server returns a localhost source for an image or SVG, use that source directly
+- DO NOT import new icon packages — all assets come from the Figma payload
+- DO NOT use placeholders if a localhost source is provided
+```
 
 ---
 
