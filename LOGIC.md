@@ -359,7 +359,29 @@ Only task-layer files are created and modified.
 
 ---
 
-## 14. What This Framework Does Not Handle
+## 14. Mid-Session File Update Rule
+
+**Standing instruction — applies to all agents in all sessions.**
+
+When the user provides new information about the project mid-session — including product requirements, brand decisions, tech stack details, audience changes, design direction, or scope updates — immediately update the relevant project `.md` files before continuing.
+
+```
+On receiving new project info:
+  1. Identify which file(s) are affected:
+     → Product/audience/scope → project-overview.md
+     → Brand/visual rules → ux-rules.md
+     → Tech decisions → tech-stack.md
+     → Token/component changes → ds-scan.md
+     → New screen or layout → tasks/{task}/ia.md or layouts/
+  2. Write the update immediately (do not defer to end of session)
+  3. Continue with the user's request
+```
+
+Do not wait until "end of session." Update files as you learn.
+
+---
+
+## 15. What This Framework Does Not Handle
 
 - Copywriting or content strategy
 - Brand strategy or visual identity creation

@@ -1,4 +1,4 @@
-# AI Design Team
+# AI Design Team — v4
 
 A multi-agent framework that runs the full design-to-development pipeline autonomously.
 Code is the source of truth. Figma is the review layer. Human involvement is intentional and minimal.
@@ -29,7 +29,17 @@ Codebase + Design System  ⇄  Figma
 | PM | Orchestrates all agents. Single human contact point. Enforces step gates. | All |
 | UX | PRD analysis, IA, React UI generation, Figma import, feedback application. | 1, 3, 4 |
 | DS Manager | Design system tokens, Figma sync, token audit, Storybook. | 2, 3, 4, 5 |
-| FE Developer | Self-review checklist, git branch, PR. | 5 only |
+| FE Developer | Self-review checklist, git branch, PR. Dark/light theme + responsive compliance. | 5 only |
+
+---
+
+## What's new in v4
+
+- **Mid-session file sync** — agents update project `.md` files immediately when new requirements arrive, no manual tracking needed
+- **Dark / light theme** — FE Developer knows the full ThemeProvider pattern, CSS variable structure, and light mode palette rules
+- **Responsive without Tailwind** — JS `isMobile` pattern baked into FE Developer agent (Tailwind v4 responsive classes unreliable)
+- **Branding context** — projects can include a `references/` folder with moodboard images and design language docs; agents read these at session start
+- **Auto-update rule** — `LOGIC.md` Section 14: agents update relevant `.md` files the moment new project info is received
 
 ---
 
@@ -39,7 +49,6 @@ Codebase + Design System  ⇄  Figma
 ai-design-team/
 ├── agent.ts                    ← entry point — runs the full pipeline
 ├── LOGIC.md                    ← framework rules, all agents follow this
-├── PIPELINE-V3.md              ← step-by-step pipeline reference
 │
 ├── lib/
 │   ├── context.ts              ← read/write project files at runtime
@@ -50,7 +59,7 @@ ai-design-team/
 │   ├── pm.md
 │   ├── ux.md
 │   ├── ds-manager.md
-│   └── fe-developer.md
+│   └── fe-developer.md         ← v4.1.0: theme + responsive patterns added
 │
 ├── skills/                     ← how-to guides injected into agent prompts
 │   ├── brief-digest/           ← Step 1: PRD → IA + user flow
@@ -62,9 +71,11 @@ ai-design-team/
 └── projects/
     ├── _template/              ← copy to start a new project
     │   └── tasks/_template/    ← copy to start a new task
-    └── anichess/               ← live project
-        └── tasks/
-            └── gambit/
+    ├── anichess/               ← live project
+    └── animoca-minds-web/      ← live project (landing page, Step 3 active)
+        ├── references/         ← branding PDF, design language, moodboard images
+        └── tasks/landing-page/
+            └── layouts/        ← v1 dark editorial + v2 bold blocks
 ```
 
 ---
@@ -76,7 +87,7 @@ cp .env.example .env
 # Add your ANTHROPIC_API_KEY
 
 npm install
-npm start -- --project=anichess --task=gambit
+npm start -- --project=animoca-minds-web --task=landing-page
 ```
 
 The SDK auto-detects which step you're on from the task files and resumes from there.
@@ -88,6 +99,7 @@ The SDK auto-detects which step you're on from the task files and resumes from t
 ```bash
 cp -r projects/_template projects/{your-project}
 # Fill in: project-overview.md, persona.md, ux-rules.md, tech-stack.md
+# Optional: add references/ folder with branding assets
 ```
 
 ## Starting a new task
@@ -124,3 +136,4 @@ npm start -- --project={project} --task={task}
 | Project | Status | Active task |
 |---|---|---|
 | anichess | 🟡 Step 1 complete | gambit |
+| animoca-minds-web | 🟡 Step 3 active | landing-page |
