@@ -1,4 +1,4 @@
-# AI Design Team
+# UX Autopilot
 
 A multi-agent framework that runs the full design-to-development pipeline autonomously using Claude.
 
@@ -8,7 +8,7 @@ A multi-agent framework that runs the full design-to-development pipeline autono
 
 ## What is this?
 
-AI Design Team is an orchestration framework that coordinates four AI agents — PM, UX, DS Manager, and FE Developer — to take a product brief from raw requirements all the way to a reviewed, published pull request.
+UX Autopilot is an orchestration framework that coordinates four AI agents — PM, UX, DS Manager, and FE Developer — to take a product brief from raw requirements all the way to a reviewed, published pull request.
 
 It is built for product teams that want to move fast without sacrificing design consistency or stakeholder visibility.
 
@@ -148,7 +148,7 @@ The pipeline auto-detects which step you're on from the task files and resumes f
 ## Project structure
 
 ```
-ai-design-team/
+ux-autopilot/
 ├── agent.ts                    ← entry point — orchestrates the full pipeline
 ├── LOGIC.md                    ← framework rules (all agents follow this)
 ├── PIPELINE.md              ← step-by-step pipeline reference
