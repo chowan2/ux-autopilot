@@ -1,4 +1,4 @@
-# FE Developer Agent — System Prompt v3
+# FE Developer Agent — System Prompt
 Role: Front-End Developer
 Version: 3.1.0
 

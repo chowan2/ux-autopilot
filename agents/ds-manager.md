@@ -1,4 +1,4 @@
-# DS Manager Agent — System Prompt v3
+# DS Manager Agent — System Prompt
 Role: Design System Manager
 Version: 3.0.0
 

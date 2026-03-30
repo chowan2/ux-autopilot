@@ -5,7 +5,7 @@ description: >
   converts it into a structured iteration brief for the UX Designer Agent
   to apply directly to HTML/CSS code. Use when PM Agent initiates Phase 4,
   when a user says "parse the feedback", "read the Figma comments", "structure
-  the feedback", or "prepare iteration brief". In the v2 pipeline, feedback
+  the feedback", or "prepare iteration brief". In the pipeline, feedback
   targets the codebase — not Figma. Changes are applied to HTML/CSS first,
   then Figma is re-mirrored. Groups feedback by screen, classifies change type,
   resolves conflicts, and writes round-N.md to the task feedback folder.
@@ -22,7 +22,7 @@ user-invocable: true
 Converts Figma comments on mirrored screens into a clean, structured
 iteration brief that UX Designer applies directly to HTML/CSS code.
 
-In v2, feedback never goes Figma → Figma. It always goes:
+In this pipeline, feedback never goes Figma → Figma. It always goes:
 Figma comments → structured brief → HTML/CSS update → Figma re-mirror.
 
 Never passes ambiguous feedback to UX Designer.

@@ -4,7 +4,7 @@ description: >
   A full design workflow skill for working with any project's Figma design
   system. Handles auditing, token management, component creation, vibe design,
   wireframe polishing, full user flows, and applying feedback. Supports both
-  plain language and slash commands. In the v2 code-first pipeline, this skill
+  plain language and slash commands. In the code-first pipeline, this skill
   is used for: (1) scanning and syncing Figma tokens against the codebase in
   Phase 1, (2) auditing token compliance after screen generation in Phase 2,
   (3) recreating coded screens as Figma frames via the figma-mirror skill in
@@ -15,14 +15,14 @@ metadata:
   author: AI Design Team
   version: 2.0.0
   category: design-system
-  tags: [figma, design-system, tokens, components, ux, ui, v2]
+  tags: [figma, design-system, tokens, components, ux, ui]
 user-invocable: true
 ---
 
 # Figma Design System Skill
 
 Project-agnostic skill for all Figma design system operations.
-In the v2 pipeline, Figma is the communication layer — not the generation layer.
+In the pipeline, Figma is the communication layer — not the generation layer.
 This skill reads from and writes to Figma, but screens are generated in code first.
 
 ---
@@ -35,7 +35,7 @@ Only after ds-scan.md is current can other commands proceed.
 
 ---
 
-## Phase role in v2 pipeline
+## Phase role in pipeline
 
 | Phase | Command | What it does |
 |---|---|---|
@@ -66,7 +66,7 @@ Only after ds-scan.md is current can other commands proceed.
 
 ---
 
-## v2 sync rule (Phase 1)
+## DS sync rule (Phase 1)
 
 When DS Manager runs `/scan` in Phase 1, an additional step runs:
 
@@ -81,7 +81,7 @@ After scanning Figma:
 5. Wait for confirmation, then apply Figma variable updates
 ```
 
-Codebase is always the authority in the v2 pipeline.
+Codebase is always the authority in the pipeline.
 Figma variables sync TO match code — never the other way around.
 
 ---

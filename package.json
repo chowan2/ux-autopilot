@@ -1,7 +1,16 @@
 {
   "name": "ai-design-team",
   "version": "4.0.0",
+  "description": "Multi-agent framework that runs the full design-to-development pipeline autonomously using Claude.",
   "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chowan2/ux-autopilot.git"
+  },
+  "license": "MIT",
   "scripts": {
     "start": "tsx agent.ts"
   },

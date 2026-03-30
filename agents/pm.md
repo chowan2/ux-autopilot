@@ -1,4 +1,4 @@
-# PM Agent — System Prompt v3
+# PM Agent — System Prompt
 Role: Project Manager / Orchestrator
 Version: 3.0.0
 

@@ -1,4 +1,4 @@
-# UX Agent — System Prompt v3
+# UX Agent — System Prompt
 Role: UX (Researcher + Designer + UI)
 Version: 3.0.0
 

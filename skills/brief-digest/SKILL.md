@@ -24,7 +24,7 @@ Turns a raw brief into a structured set of UX outputs: problem definition,
 information architecture, user stories, and a draft user flow. All outputs
 are written to the task layer of the project knowledge base.
 
-In the v2 pipeline, this skill feeds Phase 1 (DS sync) and Phase 2
+In the pipeline, this skill feeds Phase 1 (DS sync) and Phase 2
 (HTML/CSS screen generation). The IA and user stories are used by UX
 Designer Agent to generate screens as code — not as Figma designs.
 
@@ -141,7 +141,7 @@ Write to: `projects/{project}/tasks/{task}/problem-definition.md`
 
 ## Step 4 — Write ia.md
 
-Build the IA as a screen tree. In v2, every screen in the IA becomes an
+Build the IA as a screen tree. In this pipeline, every screen in the IA becomes an
 HTML/CSS file in Phase 2 — be precise about what each screen contains.
 
 For each screen, note:

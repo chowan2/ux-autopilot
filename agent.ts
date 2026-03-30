@@ -369,6 +369,7 @@ Run the self-review checklist, create branch design/${ctx.task}, commit all comp
 Report the PR link when done.
   `)
 
+  writeFile(path.join(ctx.taskDir, 'published.md'), `published: true\ndate: ${new Date().toISOString()}\n`)
   console.log('\n✓ Step 5 complete — Published')
 }
 

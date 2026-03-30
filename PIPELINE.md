@@ -1,4 +1,4 @@
-# Pipeline v3 — Phase Reference
+# Pipeline — Phase Reference
 A code-first design pipeline where UI is generated from code, and Figma serves as the review layer.
 
 ---

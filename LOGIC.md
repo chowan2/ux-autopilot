@@ -1,4 +1,4 @@
-# AI Design Team — Framework Logic v3
+# AI Design Team — Framework Logic
 Version: 4.0.0
 Pipeline: Code-first (React UI → Figma mirror)
 Agents: PM · UX · DS Manager · FE Developer
@@ -32,7 +32,7 @@ and components are automatically synced to Figma. Never the reverse.
 ```
 ai-design-team/
 ├── LOGIC.md                          ← this file
-├── PIPELINE-V2.md                    ← pipeline step reference
+├── PIPELINE.md                    ← pipeline step reference
 ├── README.md                         ← repo entry point
 │
 ├── skills/                           ← reusable, project-agnostic
@@ -44,12 +44,10 @@ ai-design-team/
 │   └── figma-mirror/                 ← React UI pages → Figma frames
 │
 ├── agents/                           ← agent system prompts
-│   ├── pm-agent.md
-│   ├── ba-agent.md
-│   ├── ds-manager-agent.md
-│   ├── ux-designer-agent.md
-│   ├── ui-designer-agent.md
-│   └── fe-developer-agent.md
+│   ├── pm.md
+│   ├── ux.md
+│   ├── ds-manager.md
+│   └── fe-developer.md
 │
 └── projects/
     ├── _template/
@@ -60,7 +58,7 @@ ai-design-team/
     │   ├── ds-scan.md
     │   └── tasks/
     │       └── _template/
-    │           ├── prd.md
+    │           ├── brief.md
     │           ├── ia.md
     │           ├── user-flow.md
     │           └── feedback/
@@ -72,7 +70,7 @@ ai-design-team/
         ├── ds-scan.md
         └── tasks/
             └── {task}/
-                ├── prd.md
+                ├── brief.md
                 ├── ia.md
                 ├── user-flow.md        ← optional (see Step 1)
                 └── feedback/
@@ -88,7 +86,7 @@ ai-design-team/
 | `ux-rules.md` | Human + UX Agent | UX, UI, DS Manager | Every session |
 | `tech-stack.md` | Human | FE Developer, DS Manager | Steps 2, 5 |
 | `ds-scan.md` | DS Manager (auto) | UX, UI, DS Manager, FE | Every session |
-| `prd.md` | Human | UX Researcher | Step 1 |
+| `brief.md` | Human | UX Researcher | Step 1 |
 | `ia.md` | UX Researcher | UX Designer | Step 3 input |
 | `user-flow.md` | UX Researcher | UX, FE, PM | Step 3 input (if exists) |
 | `feedback/round-N.md` | UX Researcher | UX, UI, PM | Step 4 |
@@ -112,7 +110,7 @@ Run this sequence at the start of every session, regardless of step.
    → write updated ds-scan.md
    → report "DS ready" to PM
 4. PM Agent determines current step from task files:
-   → prd.md exists but ia.md missing → Step 1
+   → brief.md exists but ia.md missing → Step 1
    → ia.md exists, user-flow.md DRAFT → Step 1 not complete
    → ia.md confirmed → Step 2/3 available
    → React components exist, no Figma frames → Step 4
@@ -249,7 +247,7 @@ Context is injected by agent.ts at runtime — agents do not load files themselv
 
 | Agent | Additional context | When |
 |---|---|---|
-| UX | `prd.md` | Step 1 |
+| UX | `brief.md` | Step 1 |
 | UX | `ia.md`, `user-flow.md`, `feedback/round-N.md` | Steps 3, 4 |
 | UX Designer | `ia.md`, `user-flow.md` (if exists) | Step 3 |
 | UX Designer | `feedback/round-N.md` | Step 4 |
@@ -323,7 +321,7 @@ Step 5: Publish Storybook + open PR
 2. Fill in: project-overview.md, persona.md, ux-rules.md, tech-stack.md
 3. Connect Figma file (get file key)
 4. Start first task: cp -r projects/{project}/tasks/_template projects/{project}/tasks/{task}
-5. Write prd.md → start Step 1
+5. Write brief.md → start Step 1
 ```
 
 ---
@@ -332,7 +330,7 @@ Step 5: Publish Storybook + open PR
 
 ```
 1. cp -r projects/{project}/tasks/_template projects/{project}/tasks/{task}
-2. Write prd.md (human or PM Agent from dictation)
+2. Write brief.md (human or PM Agent from dictation)
 3. PM Agent starts Step 1 → delegates to UX Researcher
 4. UX Researcher runs brief-digest → outputs ia.md + user-flow.md (if needed)
 5. Human confirms → Step 2 unlocked
@@ -385,7 +383,6 @@ Do not wait until "end of session." Update files as you learn.
 
 - Copywriting or content strategy
 - Brand strategy or visual identity creation
-- Backend / API / smart contract development
+- Backend / API development
 - Stakeholder presentation decks
-- NFT or blockchain mechanics design
 - Figma file page organisation (DS Manager manages components only)

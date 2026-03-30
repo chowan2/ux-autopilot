@@ -14,8 +14,15 @@ Thumbs.db
 # Logs
 *.log
 
-# Node (if any scripts added later)
+# Node
 node_modules/
+package-lock.json
+
+# Next.js / build artifacts
+.next/
+out/
+dist/
+build/
 
 # Output artefacts
 *.zip

@@ -74,21 +74,22 @@ export function detectStep(ctx: SessionContext): StepStatus {
     }
   }
 
-  // Step 4 — Components exist, in review loop
-  if (hasFeedback || componentsExist) {
+  // Step 5 — Published marker exists
+  const publishedExists = fs.existsSync(path.join(ctx.taskDir, 'published.md'))
+  if (publishedExists) {
     return {
-      currentStep: 4,
-      reason: hasFeedback
-        ? 'Feedback round exists — in Figma review loop'
-        : 'React components exist — ready for Figma import',
+      currentStep: 5,
+      reason: 'Ready to publish',
       canProceed: true,
     }
   }
 
-  // Step 5 — Human confirmed all done
+  // Step 4 — Components exist, in review loop
   return {
-    currentStep: 5,
-    reason: 'Ready to publish',
+    currentStep: 4,
+    reason: hasFeedback
+      ? 'Feedback round exists — in Figma review loop'
+      : 'React components exist — ready for Figma import',
     canProceed: true,
   }
 }
