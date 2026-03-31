@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design → Dev AI Workflow</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e10;
+      --surface: #16161a;
+      --surface-2: #1e1e24;
+      --border: #2a2a32;
+      --text-primary: #e8e8f0;
+      --text-secondary: #8888a0;
+      --text-muted: #55556a;
+      --accent-purple: #7c6af7;
+      --accent-green: #3ecf8e;
+      --accent-yellow: #f4c842;
+      --accent-red: #f47c5a;
+      --accent-blue: #5ab4f4;
+      --accent-orange: #f49a3c;
+      --tag-bg: #21212c;
+      --tag-border: #2e2e3c;
+      --human-bg: rgba(244, 200, 66, 0.08);
+      --human-border: rgba(244, 200, 66, 0.25);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* Header */
+    .header-eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .header-eyebrow span { margin: 0 6px; color: var(--border); }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .header-sub {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 48px;
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 196px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar { position: sticky; top: 24px; }
+
+    .sidebar-section-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .agent-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 28px; }
+
+    .agent-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .agent-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .agent-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .agent-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .agent-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(124, 106, 247, 0.12);
+      color: var(--accent-purple);
+      border: 1px solid rgba(124, 106, 247, 0.2);
+    }
+
+    .kb-list { display: flex; flex-direction: column; gap: 2px; }
+
+    .kb-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Pipeline */
+    .pipeline { position: relative; padding-left: 28px; }
+
+    .pipeline-spine {
+      position: absolute;
+      left: 4px;
+      top: 12px;
+      bottom: 12px;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--border) 5%, var(--border) 95%, transparent);
+    }
+
+    .phase { position: relative; margin-bottom: 16px; }
+
+    .phase-dot {
+      position: absolute;
+      left: -24px;
+      top: 14px;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      z-index: 1;
+    }
+    .phase-dot.purple { border-color: var(--accent-purple); background: var(--accent-purple); }
+    .phase-dot.green  { border-color: var(--accent-green);  background: var(--accent-green);  }
+    .phase-dot.yellow { border-color: var(--accent-yellow); background: var(--accent-yellow); }
+    .phase-dot.orange { border-color: var(--accent-orange); background: var(--accent-orange); }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .phase-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phase-number {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .phase-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .phase-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .badge-purple { background: rgba(124,106,247,0.15); color: var(--accent-purple); border: 1px solid rgba(124,106,247,0.25); }
+    .badge-green  { background: rgba(62,207,142,0.12);  color: var(--accent-green);  border: 1px solid rgba(62,207,142,0.25);  }
+    .badge-yellow { background: rgba(244,200,66,0.12);  color: var(--accent-yellow); border: 1px solid rgba(244,200,66,0.25);  }
+    .badge-orange { background: rgba(244,154,60,0.12);  color: var(--accent-orange); border: 1px solid rgba(244,154,60,0.25);  }
+
+    .phase-body { padding: 14px 16px; }
+
+    .phase-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .section-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .agents-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .agent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      border: 1px solid;
+    }
+    .agent-pill-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+    .skills-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .skill-tag {
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      padding: 3px 9px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .note {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 7px 0;
+      border-top: 1px solid var(--border);
+    }
+    .note::before { content: '›'; color: var(--text-muted); flex-shrink: 0; margin-top: 1px; }
+
+    .human-callout {
+      background: var(--human-bg);
+      border: 1px solid var(--human-border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      margin: 12px 0;
+      font-size: 11px;
+      color: rgba(244,200,66,0.85);
+      line-height: 1.55;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .human-callout .star { flex-shrink: 0; font-size: 13px; }
+
+    .output-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .output-tag {
+      font-size: 11px;
+      color: var(--accent-blue);
+      background: rgba(90,180,244,0.08);
+      border: 1px solid rgba(90,180,244,0.18);
+      padding: 3px 9px;
+      border-radius: 5px;
+    }
+
+    .output-line {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-style: italic;
+    }
+    .output-line::before { content: '↓ '; }
+
+    /* Agent colour tokens */
+    .col-pm { color: #7c6af7; border-color: rgba(124,106,247,0.3); background: rgba(124,106,247,0.06); }
+    .col-ux { color: #f4c842; border-color: rgba(244,200,66,0.3);  background: rgba(244,200,66,0.06);  }
+    .col-ds { color: #f47c5a; border-color: rgba(244,124,90,0.3);  background: rgba(244,124,90,0.06);  }
+    .col-fe { color: #3ecf8e; border-color: rgba(62,207,142,0.3);  background: rgba(62,207,142,0.06);  }
+    .col-human { color: #f4c842; border-color: rgba(244,200,66,0.25); background: rgba(244,200,66,0.06); }
+
+    .dot-pm  { background: #7c6af7; }
+    .dot-ux  { background: #f4c842; }
+    .dot-ds  { background: #f47c5a; }
+    .dot-fe  { background: #3ecf8e; }
+
+    @media (max-width: 640px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .pipeline-spine, .phase-dot { display: none; }
+      .pipeline { padding-left: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <p class="header-eyebrow">UI/UX Automation <span>›</span> Agent Pipeline</p>
+  <h1>Design → Dev AI Workflow</h1>
+  <p class="header-sub">Multi-agent pipeline from brief to front-end handoff. Human involvement is minimal and intentional.</p>
+
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+      <p class="sidebar-section-label">Agent Team</p>
+      <div class="agent-list">
+
+        <div class="agent-item">
+          <div class="agent-name">
+            <span class="agent-dot" style="background:#7c6af7"></span>
+            PM Agent
+          </div>
+          <p class="agent-desc">Orchestrates all agents. Single point of contact for the human. Enforces step gates, tracks progress, resolves blockers.</p>
+          <span class="agent-badge">⭐ Human interface</span>
+        </div>
+
+        <div class="agent-item">
+          <div class="agent-name">
+            <span class="agent-dot" style="background:#f4c842"></span>
+            UX Agent
+          </div>
+          <p class="agent-desc">Handles everything from PRD to shipped React screens and Figma review. Researcher + Designer + UI in one agent.</p>
+        </div>
+
+        <div class="agent-item">
+          <div class="agent-name">
+            <span class="agent-dot" style="background:#f47c5a"></span>
+            DS Manager
+          </div>
+          <p class="agent-desc">Owns the design system across code and Figma. Token compliance, DS sync, and Storybook generation. Code is always source of truth.</p>
+        </div>
+
+        <div class="agent-item">
+          <div class="agent-name">
+            <span class="agent-dot" style="background:#3ecf8e"></span>
+            FE Developer
+          </div>
+          <p class="agent-desc">Step 5 only. Creates branch, runs self-review checklist, commits, and opens PR for the dev team.</p>
+        </div>
+
+      </div>
+
+      <p class="sidebar-section-label">Knowledge Base</p>
+      <div class="kb-list">
+        <div class="kb-item">📁 design-system/</div>
+        <div class="kb-item">📄 project-overview.md</div>
+        <div class="kb-item">👤 persona.md</div>
+        <div class="kb-item">📋 ux-rules.md</div>
+        <div class="kb-item">⚙️ tech-stack.md</div>
+        <div class="kb-item">🗂 ds-scan.md</div>
+        <div class="kb-item">📝 tasks/{task}/brief.md</div>
+      </div>
+
+    </aside>
+
+    <!-- Pipeline -->
+    <main>
+      <div class="pipeline">
+        <div class="pipeline-spine"></div>
+
+        <!-- Step 1 -->
+        <div class="phase">
+          <div class="phase-dot purple"></div>
+          <div class="phase-card">
+            <div class="phase-header">
+              <div>
+                <p class="phase-number">Step 1</p>
+                <p class="phase-title">PRD Analysis</p>
+              </div>
+              <div class="phase-badges">
+                <span class="badge badge-purple">To Build</span>
+              </div>
+            </div>
+            <div class="phase-body">
+              <p class="phase-desc">UX Agent digests the PRD, asks structured clarifying questions, and produces the information architecture and user flow documents. PM coordinates and confirms scope before any design work begins.</p>
+
+              <p class="section-label">Agents Involved</p>
+              <div class="agents-row">
+                <span class="agent-pill col-pm"><span class="agent-pill-dot dot-pm"></span>PM</span>
+                <span class="agent-pill col-ux"><span class="agent-pill-dot dot-ux"></span>UX Agent</span>
+                <span class="agent-pill col-human">⭐ Human</span>
+              </div>
+
+              <p class="section-label">Skills &amp; Tools</p>
+              <div class="skills-row">
+                <span class="skill-tag">brief-digest skill</span>
+                <span class="skill-tag">clarifying Q&amp;A</span>
+                <span class="skill-tag">ia.md write</span>
+                <span class="skill-tag">user-flow.md write</span>
+              </div>
+
+              <div class="note">UX Agent decides if user-flow.md is needed — required for multi-step, auth, or branching flows only</div>
+              <div class="note">All screens in ia.md map to a PascalCase React component name with required states listed</div>
+
+              <div class="human-callout">
+                <span class="star">⭐</span>
+                <span><strong>Human touchpoint:</strong> Answer UX Agent's clarifying questions. Confirm ia.md and user-flow.md before any design work begins.</span>
+              </div>
+
+              <p class="section-label">Outputs</p>
+              <div class="output-row">
+                <span class="output-tag">ia.md</span>
+                <span class="output-tag">user-flow.md (if needed)</span>
+              </div>
+
+              <p class="output-line">confirmed IA feeds DS sync + UI generation</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="phase">
+          <div class="phase-dot green"></div>
+          <div class="phase-card">
+            <div class="phase-header">
+              <div>
+                <p class="phase-number">Step 2</p>
+                <p class="phase-title">Design System Establish / Sync</p>
+              </div>
+              <div class="phase-badges">
+                <span class="badge badge-green">✓ Built</span>
+              </div>
+            </div>
+            <div class="phase-body">
+              <p class="phase-desc">DS Manager scans and audits the component library. New projects: builds DS in code then mirrors to Figma. Existing projects: diffs code vs Figma, presents changes, and applies only after human confirmation. Code always wins.</p>
+
+              <p class="section-label">Agents Involved</p>
+              <div class="agents-row">
+                <span class="agent-pill col-ds"><span class="agent-pill-dot dot-ds"></span>DS Manager</span>
+                <span class="agent-pill col-pm"><span class="agent-pill-dot dot-pm"></span>PM</span>
+              </div>
+
+              <p class="section-label">Skills &amp; Tools</p>
+              <div class="skills-row">
+                <span class="skill-tag">figma-design-system skill</span>
+                <span class="skill-tag">token extraction</span>
+                <span class="skill-tag">component scan</span>
+                <span class="skill-tag">DS audit</span>
+                <span class="skill-tag">Figma variable sync</span>
+                <span class="skill-tag">ds-scan.md write</span>
+              </div>
+
+              <div class="note">Sync direction is Code → Figma only. If a token exists in Figma but not in code, it is flagged — never pulled back</div>
+
+              <div class="human-callout">
+                <span class="star">⭐</span>
+                <span><strong>Human touchpoint:</strong> Review the DS diff presented by PM before any changes are applied to Figma.</span>
+              </div>
+
+              <p class="output-line">DS context ready for UI generation</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="phase">
+          <div class="phase-dot purple"></div>
+          <div class="phase-card">
+            <div class="phase-header">
+              <div>
+                <p class="phase-number">Step 3</p>
+                <p class="phase-title">Frontend UI Generation</p>
+              </div>
+              <div class="phase-badges">
+                <span class="badge badge-purple">To Build</span>
+              </div>
+            </div>
+            <div class="phase-body">
+              <p class="phase-desc">UX Agent generates React components for all screens defined in ia.md using only DS tokens. DS Manager audits for token compliance. New tokens require human approval before being added.</p>
+
+              <p class="section-label">Agents Involved</p>
+              <div class="agents-row">
+                <span class="agent-pill col-ux"><span class="agent-pill-dot dot-ux"></span>UX Agent</span>
+                <span class="agent-pill col-ds"><span class="agent-pill-dot dot-ds"></span>DS Manager</span>
+                <span class="agent-pill col-pm"><span class="agent-pill-dot dot-pm"></span>PM</span>
+              </div>
+
+              <p class="section-label">Skills &amp; Tools</p>
+              <div class="skills-row">
+                <span class="skill-tag">screen-gen</span>
+                <span class="skill-tag">DS-token-only CSS</span>
+                <span class="skill-tag">token audit</span>
+                <span class="skill-tag">all states: default / loading / empty / error</span>
+              </div>
+
+              <div class="note">All CSS values via DS tokens only — zero hardcoded values. Typed props only, no <code style="font-family:monospace;font-size:10px;background:rgba(255,255,255,0.07);padding:1px 4px;border-radius:3px;">any</code></div>
+              <div class="note">If a new token is required: DS Manager proposes it → PM gets human approval → then added to code + Figma + ds-scan.md</div>
+              <div class="note">Step completes automatically when DS audit passes with zero violations</div>
+
+              <p class="section-label" style="margin-top:12px;">Outputs</p>
+              <div class="output-row">
+                <span class="output-tag">src/components/{task}/*.tsx</span>
+                <span class="output-tag">*.module.css</span>
+                <span class="output-tag">ds-scan.md updated</span>
+              </div>
+
+              <p class="output-line">components ready for Figma import</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="phase">
+          <div class="phase-dot yellow"></div>
+          <div class="phase-card">
+            <div class="phase-header">
+              <div>
+                <p class="phase-number">Step 4</p>
+                <p class="phase-title">Figma Review &amp; Iteration</p>
+              </div>
+              <div class="phase-badges">
+                <span class="badge badge-yellow">Explore</span>
+                <span class="badge badge-orange">↺ loops</span>
+              </div>
+            </div>
+            <div class="phase-body">
+              <p class="phase-desc">UX Agent imports React screens to Figma as frames. Stakeholders leave comments. UX Agent consolidates feedback into round-N.md and applies changes to React components. Loop repeats until PM confirms sign-off.</p>
+
+              <p class="section-label">Agents Involved</p>
+              <div class="agents-row">
+                <span class="agent-pill col-ux"><span class="agent-pill-dot dot-ux"></span>UX Agent</span>
+                <span class="agent-pill col-ds"><span class="agent-pill-dot dot-ds"></span>DS Manager</span>
+                <span class="agent-pill col-pm"><span class="agent-pill-dot dot-pm"></span>PM</span>
+                <span class="agent-pill col-human">⭐ Stakeholders</span>
+              </div>
+
+              <p class="section-label">Skills &amp; Tools</p>
+              <div class="skills-row">
+                <span class="skill-tag">figma-mirror skill</span>
+                <span class="skill-tag">Figma MCP → frames</span>
+                <span class="skill-tag">feedback-parse skill</span>
+                <span class="skill-tag">diff-aware regen</span>
+                <span class="skill-tag">auto DS sync</span>
+                <span class="skill-tag">version tracking</span>
+              </div>
+
+              <div class="note">DS sync runs automatically before every Figma import — silent background step, never announced to human</div>
+              <div class="note">Feedback must be in structured format: [Screen] [Type] description</div>
+              <div class="note">Large structural changes trigger PM notification before UX Agent proceeds</div>
+
+              <div class="human-callout">
+                <span class="star">⭐</span>
+                <span><strong>Human touchpoint:</strong> Review screens in Figma and leave comments. Confirm when all changes are done — PM waits for an explicit yes before proceeding to Step 5.</span>
+              </div>
+
+              <p class="section-label">Outputs</p>
+              <div class="output-row">
+                <span class="output-tag">Figma frames</span>
+                <span class="output-tag">feedback/round-N.md</span>
+                <span class="output-tag">updated React components</span>
+                <span class="output-tag">sign-off record</span>
+              </div>
+
+              <p class="output-line">confirmed design handed to FE Developer</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="phase">
+          <div class="phase-dot green"></div>
+          <div class="phase-card">
+            <div class="phase-header">
+              <div>
+                <p class="phase-number">Step 5</p>
+                <p class="phase-title">Publish</p>
+              </div>
+              <div class="phase-badges">
+                <span class="badge badge-green">✓ Built</span>
+              </div>
+            </div>
+            <div class="phase-body">
+              <p class="phase-desc">DS Manager generates Storybook stories for all task components. FE Developer runs the self-review checklist, creates the feature branch, and opens a PR with a screen-to-component mapping table for the dev team.</p>
+
+              <p class="section-label">Agents Involved</p>
+              <div class="agents-row">
+                <span class="agent-pill col-fe"><span class="agent-pill-dot dot-fe"></span>FE Developer</span>
+                <span class="agent-pill col-ds"><span class="agent-pill-dot dot-ds"></span>DS Manager</span>
+                <span class="agent-pill col-pm"><span class="agent-pill-dot dot-pm"></span>PM</span>
+                <span class="agent-pill col-human">⭐ Dev Team</span>
+              </div>
+
+              <p class="section-label">Skills &amp; Tools</p>
+              <div class="skills-row">
+                <span class="skill-tag">code-to-storybook skill</span>
+                <span class="skill-tag">self-review checklist</span>
+                <span class="skill-tag">token compliance check</span>
+                <span class="skill-tag">responsive check</span>
+                <span class="skill-tag">feature branch push</span>
+                <span class="skill-tag">PR creation</span>
+              </div>
+
+              <div class="note">FE Developer only activates after PM confirms explicit human approval from Step 4</div>
+              <div class="note">Branch naming: <code style="font-family:monospace;font-size:10px;background:rgba(255,255,255,0.07);padding:1px 4px;border-radius:3px;">design/{task}</code> — keeps design work non-blocking for dev team</div>
+              <div class="note">Storybook covers all states: default, loading, empty, error — real copy, real values</div>
+
+              <div class="human-callout">
+                <span class="star">⭐</span>
+                <span><strong>Human touchpoint:</strong> PM shares the PR link. Dev team reviews, merges, or modifies. Pipeline complete.</span>
+              </div>
+
+              <p class="section-label">Outputs</p>
+              <div class="output-row">
+                <span class="output-tag">Storybook stories</span>
+                <span class="output-tag">feature branch</span>
+                <span class="output-tag">PR for dev review</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

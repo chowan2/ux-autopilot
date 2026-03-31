@@ -81,14 +81,7 @@ cd ux-autopilot
 npm install
 ```
 
-### 2. Add your API key
-
-```bash
-cp .env.example .env
-# Edit .env and add your ANTHROPIC_API_KEY
-```
-
-### 3. Connect the Figma MCP
+### 2. Connect the Figma MCP
 
 The pipeline uses the official Figma remote MCP for all Figma operations — both read and write. No local Figma Desktop required.
 
@@ -114,7 +107,7 @@ Add this to your project's `CLAUDE.md` for correct asset handling:
 
 > **Note:** `use_figma` (write to canvas) is free during beta. Full rate limits require a Dev or Full seat on Professional, Organization, or Enterprise plan. Starter plan is capped at 6 MCP tool calls/month.
 
-### 4. Set up your first project
+### 3. Set up your first project
 
 ```bash
 cp -r projects/_template projects/my-project
@@ -129,7 +122,7 @@ Fill in the project files:
 | `ux-rules.md` | Visual and UX constraints (tone, layout rules, etc.) |
 | `tech-stack.md` | Framework, component library, CSS approach |
 
-### 5. Start a task
+### 4. Start a task
 
 ```bash
 cp -r projects/my-project/tasks/_template projects/my-project/tasks/my-feature
